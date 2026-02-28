@@ -1,6 +1,6 @@
 import amqp from "amqplib";
-import { ENV } from "../utlis/env.js"
-import logger from "../utlis/logger.js"
+import { ENV } from "./env.js"
+import logger from "./logger.js"
 
 let channel;
 let connection;

@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
+import Footer from "./components/Footer";
 
 // Protect the component
 const ProtectedDashboard = withAuthenticationRequired(Dashboard);
@@ -18,6 +19,7 @@ function App() {
         <Route path="/dashboard" element={<ProtectedDashboard />} />
         <Route path="/profile" element={<ProtectedProfile />} />
       </Routes>
+      <Footer/>
     </Router>
   );
 }

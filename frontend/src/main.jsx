@@ -10,6 +10,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     clientId="L1IZtVuw8N4JYVxziC3oobu9u7CdIExF"
     authorizationParams={{
       redirect_uri: window.location.origin,
+      audience: "https://test-manager-api"
     }}
     cacheLocation="localstorage"
     useRefreshTokens={true}
