@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
+import { useState, useRef, useEffect } from "react";
+import "../css/navbar.css";
 
 const Navbar = () => {
   const {
@@ -10,100 +12,92 @@ const Navbar = () => {
     isLoading,
   } = useAuth0();
 
-  if (isLoading) return null; // prevents flicker
+  const [open, setOpen] = useState(false);
+  const dropdownRef = useRef();
+
+  // close dropdown when clicking outside
+  useEffect(() => {
+    const handler = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  if (isLoading) return null;
 
   return (
-    <nav style={styles.nav}>
-      <div style={styles.left}>
-        <Link to="/" style={styles.logo}>
+    <nav className="navbar">
+      <div className="navbar-left">
+        <Link to="/" className="navbar-logo">
           MyApp
         </Link>
 
         {isAuthenticated && (
-          <Link to="/dashboard" style={styles.link}>
+          <Link to="/dashboard" className="navbar-link">
             Dashboard
+          </Link>
+        )}
+        {isAuthenticated && (
+          <Link to="/profile" className="navbar-link">
+            Profile
           </Link>
         )}
       </div>
 
-      <div style={styles.right}>
+      <div className="navbar-right">
         {!isAuthenticated ? (
-          <button style={styles.button} onClick={() => loginWithRedirect()}>
+          <button
+            className="navbar-btn"
+            onClick={() => loginWithRedirect()}
+          >
             Login
           </button>
         ) : (
-          <>
+          <div className="profile-wrapper" ref={dropdownRef}>
             <img
               src={user.picture}
               alt={user.name}
-              style={styles.avatar}
+              className="navbar-avatar"
+              onClick={() => setOpen(!open)}
             />
 
-            <button
-              style={styles.logout}
-              onClick={() =>
-                logout({
-                  logoutParams: { returnTo: window.location.origin },
-                })
-              }
-            >
-              Logout
-            </button>
-          </>
+            {open && (
+              <div className="profile-dropdown">
+                <div className="profile-info">
+                  <strong>{user.name}</strong>
+                  <p>{user.email}</p>
+                </div>
+
+                <Link
+                  to="/profile"
+                  className="dropdown-link"
+                  onClick={() => setOpen(false)}
+                >
+                  View Profile
+                </Link>
+
+                <button
+                  className="dropdown-logout"
+                  onClick={() =>
+                    logout({
+                      logoutParams: {
+                        returnTo: window.location.origin,
+                      },
+                    })
+                  }
+                >
+                  Logout
+                </button>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </nav>
   );
-};
-
-const styles = {
-  nav: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "1rem 2rem",
-    backgroundColor: "#111",
-    color: "white",
-  },
-  left: {
-    display: "flex",
-    gap: "1.5rem",
-    alignItems: "center",
-  },
-  right: {
-    display: "flex",
-    gap: "1rem",
-    alignItems: "center",
-  },
-  logo: {
-    textDecoration: "none",
-    color: "white",
-    fontWeight: "bold",
-    fontSize: "18px",
-  },
-  link: {
-    textDecoration: "none",
-    color: "#ccc",
-  },
-  button: {
-    padding: "0.5rem 1rem",
-    backgroundColor: "#4CAF50",
-    border: "none",
-    color: "white",
-    cursor: "pointer",
-  },
-  logout: {
-    padding: "0.5rem 1rem",
-    backgroundColor: "#e53935",
-    border: "none",
-    color: "white",
-    cursor: "pointer",
-  },
-  avatar: {
-    width: "35px",
-    height: "35px",
-    borderRadius: "50%",
-  },
 };
 
 export default Navbar;
